@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INTERNATIONAL FIELD PRODUCTION</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      cursor: none;
+    }
+
+    .video-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+      cursor: none;
+    }
+
+    video {
+      position: absolute;
+      inset: 0;
+
+      width: 100%;
+      height: 100%;
+
+      object-fit: contain;
+      background: #000;
+
+      opacity: 0;
+
+      transition: opacity 1.5s ease-in-out;
+
+      cursor: none;
+      outline: none;
+    }
+
+    video.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="video-container">
+
+    <video
+      id="video"
+      playsinline
+      preload="auto"
+      autoplay
+      controlslist="nodownload nofullscreen noremoteplayback"
+    >
+      <source
+        src="https://assets.nerberka.com/internationalfieldproduction/1.mov"
+        type="video/quicktime"
+      >
+    </video>
+
+  </div>
+
+  <script>
+    const video = document.getElementById("video");
+
+    const FADE_TIME = 1500;
+
+    let hasStarted = false;
+    let waitingForInteraction = false;
+
+
+    // --------------------------------------------------
+    // Disable right-click
+    // --------------------------------------------------
+
+    document.addEventListener("contextmenu", function (event) {
+      event.preventDefault();
+    });
+
+    // --------------------------------------------------
+    // Fade video in
+    // --------------------------------------------------
+
+    function fadeIn() {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          video.classList.add("visible");
+        });
+      });
+    }
+
+
+    // --------------------------------------------------
+    // Fade video out
+    // --------------------------------------------------
+
+    function fadeOut() {
+      video.classList.remove("visible");
+    }
+
+
+    // --------------------------------------------------
+    // Start video with sound
+    // --------------------------------------------------
+
+    async function startVideo() {
+
+      if (hasStarted) {
+        return true;
+      }
+
+      try {
+        // Make absolutely sure audio is enabled
+        video.muted = false;
+        video.volume = 1;
+
+        await video.play();
+
+        hasStarted = true;
+        waitingForInteraction = false;
+
+        fadeIn();
+
+        return true;
+
+      } catch (error) {
+
+        // Browser blocked audible autoplay
+        waitingForInteraction = true;
+
+        return false;
+      }
+    }
+
+
+    // --------------------------------------------------
+    // Try autoplay as soon as possible
+    // --------------------------------------------------
+
+    video.addEventListener("canplay", () => {
+      startVideo();
+    }, {
+      once: true
+    });
+
+
+    // --------------------------------------------------
+    // Browser fallback:
+    // first user interaction starts video with sound
+    // --------------------------------------------------
+
+    function handleUserInteraction() {
+
+      if (!waitingForInteraction && hasStarted) {
+        return;
+      }
+
+      startVideo();
+
+      // Remove these listeners after the first attempt
+      document.removeEventListener("click", handleUserInteraction);
+      document.removeEventListener("touchstart", handleUserInteraction);
+      document.removeEventListener("keydown", handleUserInteraction);
+    }
+
+    document.addEventListener("click", handleUserInteraction);
+    document.addEventListener("touchstart", handleUserInteraction, {
+      passive: true
+    });
+    document.addEventListener("keydown", handleUserInteraction);
+
+
+    // --------------------------------------------------
+    // Smoothly restart after video finishes
+    // --------------------------------------------------
+
+    video.addEventListener("ended", async () => {
+
+      // Fade current video to black
+      fadeOut();
+
+      // Wait for fade to complete
+      await new Promise(resolve => {
+        setTimeout(resolve, FADE_TIME);
+      });
+
+      // Reset video
+      video.currentTime = 0;
+
+      try {
+
+        // Keep audio enabled
+        video.muted = false;
+        video.volume = 1;
+
+        await video.play();
+
+        // Fade the restarted video back in
+        fadeIn();
+
+      } catch (error) {
+
+        // If the browser blocks restarting with audio,
+        // wait for user interaction.
+        hasStarted = false;
+        waitingForInteraction = true;
+
+      }
+
+    });
+
+
+    // --------------------------------------------------
+    // Handle loading errors
+    // --------------------------------------------------
+
+    video.addEventListener("error", () => {
+      fadeOut();
+    });
+
+  </script>
+
+</body>
+</html>
