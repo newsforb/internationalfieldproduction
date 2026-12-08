@@ -18,11 +18,33 @@
       background: #000;
       color: #fff;
       font-family: Helvetica, Arial, sans-serif;
-      cursor: none;
+      cursor: auto;
     }
 
     body {
       min-height: 100vh;
+    }
+
+    /* Opening fade from black */
+
+    #opening-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #000;
+      pointer-events: none;
+      animation: fadeFromBlack 1.5s ease-in-out forwards;
+    }
+
+    @keyframes fadeFromBlack {
+      from {
+        opacity: 1;
+      }
+
+      to {
+        opacity: 0;
+        visibility: hidden;
+      }
     }
 
     .page {
@@ -43,6 +65,7 @@
 
     .introduction {
       max-width: 650px;
+      min-height: 8.5em;
       font-size: 21px;
       line-height: 1.5;
       font-weight: normal;
@@ -51,10 +74,12 @@
     .email {
       display: inline-block;
       width: fit-content;
+      min-height: 1.5em;
       margin-top: 22px;
       color: #fff;
       font-size: 17px;
       text-decoration: none;
+      cursor: pointer;
     }
 
     .services {
@@ -64,6 +89,25 @@
       line-height: 1.05;
       font-weight: normal;
       letter-spacing: -2px;
+    }
+
+    /* Blinking typewriter caret */
+
+    .is-typing::after {
+      content: "";
+      display: inline-block;
+      width: 2px;
+      height: 0.85em;
+      margin-left: 5px;
+      background: #fff;
+      vertical-align: -0.05em;
+      animation: blinkCaret 0.8s steps(2, start) infinite;
+    }
+
+    @keyframes blinkCaret {
+      to {
+        visibility: hidden;
+      }
     }
 
     .video-container {
@@ -84,7 +128,7 @@
       opacity: 0;
       transition: opacity 1.5s ease-in-out;
       outline: none;
-      cursor: none;
+      cursor: auto;
     }
 
     video.visible {
@@ -99,6 +143,7 @@
       }
 
       .introduction {
+        min-height: 9em;
         font-size: 19px;
       }
 
@@ -117,15 +162,27 @@
 
 <body>
 
+  <!-- Black overlay for opening fade -->
+  <div id="opening-overlay"></div>
+
   <main class="page">
 
     <section class="content">
 
-      <div class="introduction">
+      <div
+        class="introduction"
+        id="introduction"
+        aria-label="INTERNATIONAL FIELD PRODUCTION supports the world's leading news agencies, media outlets, production houses and film studios with intrepid, dogged and dependable crews and services anywhere in the world. From the Amazon, the Sahara, to Baltimore's toughest block, the world is our oyster and we are at your disposal to achieve your production objectives."
+      >
         INTERNATIONAL FIELD PRODUCTION supports the world's leading news agencies, media outlets, production houses and film studios with intrepid, dogged & dependable crews and services anywhere in the world. From the Amazon, the Sahara, to Baltimore's toughest block, the world is our oyster & we are at your disposable to achieve your production objectives.
       </div>
 
-      <a class="email" href="mailto:info@internationalfieldproduction.com">
+      <a
+        class="email"
+        id="email"
+        href="mailto:info@internationalfieldproduction.com"
+        aria-label="info@internationalfieldproduction.com"
+      >
         info@internationalfieldproduction.com
       </a>
 
@@ -155,7 +212,20 @@
 
   <script>
     const video = document.getElementById("video");
-    const servicesElement = document.getElementById("services");
+
+    const introductionElement =
+      document.getElementById("introduction");
+
+    const emailElement =
+      document.getElementById("email");
+
+    const servicesElement =
+      document.getElementById("services");
+
+    // Store the original text before clearing the elements
+
+    const introductionText = introductionElement.textContent.trim();
+    const emailText = emailElement.textContent.trim();
 
     const services = [
       "Field Production",
@@ -175,7 +245,6 @@
 
     const FADE_TIME = 1500;
 
-    let currentIndex = 0;
     let hasStarted = false;
 
     // Ensure autoplay starts muted
@@ -186,12 +255,110 @@
     video.playsInline = true;
 
 
-    // Change service text every second
+    // General delay function
 
-    setInterval(() => {
-      currentIndex = (currentIndex + 1) % services.length;
-      servicesElement.textContent = services[currentIndex];
-    }, 1000);
+    function sleep(milliseconds) {
+      return new Promise(resolve => {
+        setTimeout(resolve, milliseconds);
+      });
+    }
+
+
+    // Typewriter effect
+
+    async function typeText(element, text, speed = 20) {
+
+      element.textContent = "";
+      element.classList.add("is-typing");
+
+      for (let i = 0; i < text.length; i++) {
+        element.textContent += text.charAt(i);
+
+        await sleep(speed);
+      }
+
+      element.classList.remove("is-typing");
+    }
+
+
+    // Delete text character by character
+
+    async function eraseText(element, speed = 25) {
+
+      element.classList.add("is-typing");
+
+      while (element.textContent.length > 0) {
+
+        element.textContent =
+          element.textContent.slice(0, -1);
+
+        await sleep(speed);
+      }
+
+      element.classList.remove("is-typing");
+    }
+
+
+    // Start the introduction and email typewriter effects
+    // after the opening fade has finished
+
+    async function startPageTyping() {
+
+      await sleep(FADE_TIME);
+
+      await typeText(
+        introductionElement,
+        introductionText,
+        12
+      );
+
+      await sleep(300);
+
+      await typeText(
+        emailElement,
+        emailText,
+        35
+      );
+    }
+
+
+    // Continuously type and erase the services
+
+    async function rotateServices() {
+
+      let currentIndex = 0;
+
+      await sleep(FADE_TIME);
+
+      while (true) {
+
+        await typeText(
+          servicesElement,
+          services[currentIndex],
+          55
+        );
+
+        // Keep each service visible before deleting it
+
+        await sleep(1800);
+
+        await eraseText(
+          servicesElement,
+          25
+        );
+
+        await sleep(250);
+
+        currentIndex =
+          (currentIndex + 1) % services.length;
+      }
+    }
+
+
+    // Start both text animations
+
+    startPageTyping();
+    rotateServices();
 
 
     // Disable right-click
@@ -204,10 +371,13 @@
     // Fade video in
 
     function fadeIn() {
+
       requestAnimationFrame(() => {
+
         requestAnimationFrame(() => {
           video.classList.add("visible");
         });
+
       });
     }
 
@@ -222,16 +392,24 @@
     // Start video
 
     async function startVideo() {
+
       try {
+
         await video.play();
 
         hasStarted = true;
+
         fadeIn();
 
         return true;
 
       } catch (error) {
-        console.log("Video autoplay was blocked:", error);
+
+        console.log(
+          "Video autoplay was blocked:",
+          error
+        );
+
         return false;
       }
     }
@@ -258,6 +436,7 @@
     async function handleUserInteraction() {
 
       if (!hasStarted) {
+
         video.muted = false;
 
         const success = await startVideo();
@@ -268,22 +447,45 @@
         }
 
       } else {
+
         video.muted = false;
+
       }
 
-      document.removeEventListener("click", handleUserInteraction);
-      document.removeEventListener("touchstart", handleUserInteraction);
-      document.removeEventListener("keydown", handleUserInteraction);
+      document.removeEventListener(
+        "click",
+        handleUserInteraction
+      );
+
+      document.removeEventListener(
+        "touchstart",
+        handleUserInteraction
+      );
+
+      document.removeEventListener(
+        "keydown",
+        handleUserInteraction
+      );
     }
 
 
-    document.addEventListener("click", handleUserInteraction);
+    document.addEventListener(
+      "click",
+      handleUserInteraction
+    );
 
-    document.addEventListener("touchstart", handleUserInteraction, {
-      passive: true
-    });
+    document.addEventListener(
+      "touchstart",
+      handleUserInteraction,
+      {
+        passive: true
+      }
+    );
 
-    document.addEventListener("keydown", handleUserInteraction);
+    document.addEventListener(
+      "keydown",
+      handleUserInteraction
+    );
 
 
     // Smoothly restart video after playback finishes
@@ -292,9 +494,7 @@
 
       fadeOut();
 
-      await new Promise(resolve => {
-        setTimeout(resolve, FADE_TIME);
-      });
+      await sleep(FADE_TIME);
 
       video.currentTime = 0;
 
@@ -310,8 +510,13 @@
     // Handle video loading errors
 
     video.addEventListener("error", () => {
+
       fadeOut();
-      console.error("Video could not be loaded. Check the video URL and format.");
+
+      console.error(
+        "Video could not be loaded. Check the video URL and format."
+      );
+
     });
 
   </script>
