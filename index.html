@@ -122,7 +122,8 @@
     <section class="content">
 
       <div class="introduction">
- INTERNATIONAL FIELD PRODUCTION supports the world's leading news agencies, media outlets, production houses and film studios with intrepid, dogged & dependable crews and services anywhere in the world. From the Amazon, the Sahara, to Baltimore's toughest block, the world is our oyster & we are at your disposable to achieve your production objectives.       </div>
+        INTERNATIONAL FIELD PRODUCTION supports the world's leading news agencies, media outlets, production houses and film studios with intrepid, dogged & dependable crews and services anywhere in the world. From the Amazon, the Sahara, to Baltimore's toughest block, the world is our oyster & we are at your disposable to achieve your production objectives.
+      </div>
 
       <a class="email" href="mailto:info@internationalfieldproduction.com">
         info@internationalfieldproduction.com
@@ -136,9 +137,10 @@
 
       <video
         id="video"
+        autoplay
+        muted
         playsinline
         preload="auto"
-        autoplay
         controlslist="nodownload nofullscreen noremoteplayback"
       >
         <source
@@ -153,13 +155,12 @@
 
   <script>
     const video = document.getElementById("video");
-
     const servicesElement = document.getElementById("services");
 
     const services = [
       "Field Production",
       "Live Broadcast",
-      "Satelite Uplinks",
+      "Satellite Uplinks",
       "Linear/Non-Linear Editing",
       "Correspondents",
       "Camera Crews",
@@ -176,9 +177,16 @@
 
     let currentIndex = 0;
     let hasStarted = false;
-    let waitingForInteraction = false;
 
-    // Change service text every second, without a fade
+    // Ensure autoplay starts muted
+
+    video.muted = true;
+    video.defaultMuted = true;
+    video.autoplay = true;
+    video.playsInline = true;
+
+
+    // Change service text every second
 
     setInterval(() => {
       currentIndex = (currentIndex + 1) % services.length;
@@ -211,37 +219,25 @@
     }
 
 
-    // Start video with sound
+    // Start video
 
     async function startVideo() {
-
-      if (hasStarted) {
-        return true;
-      }
-
       try {
-        video.muted = false;
-        video.volume = 1;
-
         await video.play();
 
         hasStarted = true;
-        waitingForInteraction = false;
-
         fadeIn();
 
         return true;
 
       } catch (error) {
-
-        waitingForInteraction = true;
-
+        console.log("Video autoplay was blocked:", error);
         return false;
       }
     }
 
 
-    // Try autoplay as soon as video is ready
+    // Attempt autoplay as soon as video is ready
 
     video.addEventListener("canplay", () => {
       startVideo();
@@ -250,20 +246,36 @@
     });
 
 
-    // First user interaction starts video if autoplay is blocked
+    // Also attempt autoplay immediately if video is already ready
 
-    function handleUserInteraction() {
-
-      if (!waitingForInteraction && hasStarted) {
-        return;
-      }
-
+    if (video.readyState >= 3) {
       startVideo();
+    }
+
+
+    // Enable sound on the visitor's first interaction
+
+    async function handleUserInteraction() {
+
+      if (!hasStarted) {
+        video.muted = false;
+
+        const success = await startVideo();
+
+        if (!success) {
+          video.muted = true;
+          return;
+        }
+
+      } else {
+        video.muted = false;
+      }
 
       document.removeEventListener("click", handleUserInteraction);
       document.removeEventListener("touchstart", handleUserInteraction);
       document.removeEventListener("keydown", handleUserInteraction);
     }
+
 
     document.addEventListener("click", handleUserInteraction);
 
@@ -286,21 +298,12 @@
 
       video.currentTime = 0;
 
-      try {
+      const success = await startVideo();
 
-        video.muted = false;
-        video.volume = 1;
-
-        await video.play();
-
-        fadeIn();
-
-      } catch (error) {
-
+      if (!success) {
         hasStarted = false;
-        waitingForInteraction = true;
-
       }
+
     });
 
 
@@ -308,6 +311,7 @@
 
     video.addEventListener("error", () => {
       fadeOut();
+      console.error("Video could not be loaded. Check the video URL and format.");
     });
 
   </script>
