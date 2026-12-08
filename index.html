@@ -6,12 +6,6 @@
   <title>INTERNATIONAL FIELD PRODUCTION</title>
 
   <style>
-
-    :root {
-      --body-word-spacing: 0px;
-      --border-inset: 12px;
-    }
-
     * {
       box-sizing: border-box;
     }
@@ -19,251 +13,97 @@
     html,
     body {
       margin: 0;
-      padding: 0;
       min-height: 100%;
       width: 100%;
       background: #000;
       color: #fff;
       font-family: Helvetica, Arial, sans-serif;
-      cursor: auto;
+      cursor: none;
     }
 
     body {
       min-height: 100vh;
-      overflow-x: hidden;
     }
-
-    /* =====================================
-       RGB SPECTRUM BORDER
-    ===================================== */
-
-    .spectrum-border {
-      position: fixed;
-      inset: var(--border-inset);
-      z-index: 10;
-      pointer-events: none;
-
-      border: 1px solid transparent;
-
-      border-image:
-        linear-gradient(
-          90deg,
-          #ff0000,
-          #ff7f00,
-          #ffff00,
-          #00ff00,
-          #00ffff,
-          #0000ff,
-          #8b00ff,
-          #ff0000
-        ) 1;
-
-      animation: spectrumFlow 12s linear infinite;
-    }
-
-    @keyframes spectrumFlow {
-      from {
-        filter: hue-rotate(0deg);
-      }
-
-      to {
-        filter: hue-rotate(360deg);
-      }
-    }
-
-    /* =====================================
-       OPENING FADE
-    ===================================== */
 
     .page {
-      position: relative;
-      z-index: 1;
-
       display: grid;
-      grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
-
+      grid-template-columns: 42% 58%;
       align-items: center;
-
-      width: 100%;
       min-height: 100vh;
-      min-height: 100svh;
-
       padding: 50px;
       gap: 25px;
-
-      opacity: 0;
-      animation: pageFadeIn 1.5s ease-in-out forwards;
     }
-
-    @keyframes pageFadeIn {
-      from {
-        opacity: 0;
-      }
-
-      to {
-        opacity: 1;
-      }
-    }
-
-    /* =====================================
-       CONTENT
-    ===================================== */
 
     .content {
       display: flex;
       flex-direction: column;
       justify-content: center;
       min-width: 0;
-      color: #fff;
     }
-
-    /* =====================================
-       INTRODUCTION TEXT
-    ===================================== */
 
     .introduction {
       max-width: 650px;
-      min-height: 8.5em;
-
-      color: #fff;
-
       font-size: 21px;
       line-height: 1.5;
       font-weight: normal;
-
-      text-align: justify;
-      text-justify: inter-word;
-      text-align-last: left;
-
-      word-spacing: var(--body-word-spacing);
     }
-
-    /* =====================================
-       EMAIL
-    ===================================== */
 
     .email {
       display: inline-block;
       width: fit-content;
-      min-height: 1.5em;
-
       margin-top: 22px;
-
       color: #fff;
       font-size: 17px;
       text-decoration: none;
-
-      cursor: pointer;
     }
-
-    .email:hover {
-      opacity: 0.7;
-    }
-
-    /* =====================================
-       ROTATING SERVICES
-    ===================================== */
 
     .services {
       margin-top: 100px;
       min-height: 2.2em;
-
-      color: #fff;
-
       font-size: clamp(42px, 6vw, 85px);
       line-height: 1.05;
       font-weight: normal;
       letter-spacing: -2px;
     }
 
-    /* TYPEWRITER BLINKING CURSOR */
-
-    .is-typing::after {
-      content: "";
-
-      display: inline-block;
-
-      width: 2px;
-      height: 0.85em;
-
-      margin-left: 5px;
-
-      background: #fff;
-
-      vertical-align: -0.05em;
-
-      animation: blinkCaret 0.8s steps(2, start) infinite;
-    }
-
-    @keyframes blinkCaret {
-      to {
-        visibility: hidden;
-      }
-    }
-
-    /* =====================================
-       VIDEO
-    ===================================== */
-
     .video-container {
       position: relative;
-
       width: 100%;
       height: 82vh;
-
       display: flex;
       align-items: center;
       justify-content: center;
-
       background: #000;
     }
 
     video {
-      display: block;
-
       width: 100%;
       height: 100%;
-
       object-fit: contain;
-
       background: #000;
-
       opacity: 0;
       transition: opacity 1.5s ease-in-out;
-
       outline: none;
-      cursor: auto;
+      cursor: none;
     }
 
     video.visible {
       opacity: 1;
     }
 
-    /* =====================================
-       MOBILE
-    ===================================== */
-
     @media (max-width: 800px) {
-
-      :root {
-        --border-inset: 8px;
-      }
-
       .page {
-        grid-template-columns: minmax(0, 1fr);
-
+        grid-template-columns: 1fr;
         padding: 30px 25px;
         gap: 55px;
       }
 
       .introduction {
-        min-height: 9em;
         font-size: 19px;
       }
 
       .services {
         margin-top: 65px;
-
         font-size: clamp(42px, 10vw, 70px);
         letter-spacing: -1px;
       }
@@ -272,60 +112,26 @@
         height: 55vh;
       }
     }
-
-    /* REDUCED MOTION */
-
-    @media (prefers-reduced-motion: reduce) {
-
-      .page {
-        animation-duration: 0.01ms;
-        opacity: 1;
-      }
-
-      .spectrum-border {
-        animation: none;
-      }
-
-      video {
-        transition: none;
-      }
-    }
-
   </style>
 </head>
 
 <body>
 
-  <!-- RGB BORDER -->
-  <div class="spectrum-border"></div>
-
-  <!-- MAIN PAGE -->
   <main class="page">
 
     <section class="content">
 
-      <!-- STATIC INTRODUCTION TEXT -->
+      <div class="introduction">
+        INTERNATIONAL FIELD PRODUCTION supports the world's leading news agencies, media outlets, production houses and film studios with intrepid, dogged & dependable crews and services anywhere in the world. From the Amazon, the Sahara, to Baltimore's toughest block, the world is our oyster & we are at your disposable to achieve your production objectives.
+      </div>
 
-      <div
-        class="introduction"
-        id="introduction"
-      >INTERNATIONAL FIELD PRODUCTION supports the world's leading news agencies, media outlets, production houses and film studios with intrepid, dogged & dependable crews and services anywhere in the world. From the Amazon, the Sahara, to Baltimore's toughest block, the world is our oyster & we are at your disposable to achieve your production objectives.</div>
-
-      <!-- STATIC EMAIL -->
-
-      <a
-        class="email"
-        id="email"
-        href="mailto:info@internationalfieldproduction.com"
-      >info@internationalfieldproduction.com</a>
-
-      <!-- ROTATING SERVICES -->
+      <a class="email" href="mailto:info@internationalfieldproduction.com">
+        info@internationalfieldproduction.com
+      </a>
 
       <div class="services" id="services">Field Production</div>
 
     </section>
-
-    <!-- VIDEO -->
 
     <div class="video-container">
 
@@ -337,42 +143,24 @@
         preload="auto"
         controlslist="nodownload nofullscreen noremoteplayback"
       >
-
         <source
           src="https://assets.nerberka.com/internationalfieldproduction/1.mov"
           type="video/quicktime"
         >
-
       </video>
 
     </div>
 
   </main>
 
-
   <script>
-
-    /* =====================================
-       ELEMENTS
-    ===================================== */
-
     const video = document.getElementById("video");
-
-    const servicesElement =
-      document.getElementById("services");
-
-
-    /* =====================================
-       SETTINGS
-    ===================================== */
-
-    const FADE_TIME = 1500;
+    const servicesElement = document.getElementById("services");
 
     const services = [
-      " ",
+      "Field Production",
       "Live Broadcast",
-      "Satellite Uplinks/Downlinks",
-      "LiveU",
+      "Satellite Uplinks",
       "Linear/Non-Linear Editing",
       "Correspondents",
       "Camera Crews",
@@ -385,307 +173,146 @@
       "Visas & Permits"
     ];
 
+    const FADE_TIME = 1500;
+
+    let currentIndex = 0;
     let hasStarted = false;
-    let videoStarting = false;
 
-
-    /* =====================================
-       DELAY FUNCTION
-    ===================================== */
-
-    function sleep(milliseconds) {
-
-      return new Promise(resolve => {
-        setTimeout(resolve, milliseconds);
-      });
-
-    }
-
-
-    /* =====================================
-       TYPEWRITER EFFECT
-       SERVICES ONLY
-    ===================================== */
-
-    async function typeText(element, text, speed = 20) {
-
-      element.textContent = "";
-
-      element.classList.add("is-typing");
-
-      for (let i = 0; i < text.length; i++) {
-
-        element.textContent += text.charAt(i);
-
-        await sleep(speed);
-
-      }
-
-      element.classList.remove("is-typing");
-
-    }
-
-
-    /* =====================================
-       DELETE TEXT EFFECT
-    ===================================== */
-
-    async function eraseText(element, speed = 25) {
-
-      element.classList.add("is-typing");
-
-      while (element.textContent.length > 0) {
-
-        element.textContent =
-          element.textContent.slice(0, -1);
-
-        await sleep(speed);
-
-      }
-
-      element.classList.remove("is-typing");
-
-    }
-
-
-    /* =====================================
-       ROTATING SERVICES
-    ===================================== */
-
-    async function rotateServices() {
-
-      let currentIndex = 0;
-
-      // Wait for opening fade.
-
-      await sleep(FADE_TIME);
-
-      while (true) {
-
-        // Type the service.
-
-        await typeText(
-          servicesElement,
-          services[currentIndex],
-          55
-        );
-
-        // Keep it visible.
-
-        await sleep(1800);
-
-        // Delete the service.
-
-        await eraseText(
-          servicesElement,
-          25
-        );
-
-        await sleep(250);
-
-        // Move to the next service.
-
-        currentIndex =
-          (currentIndex + 1) % services.length;
-
-      }
-
-    }
-
-
-    /* =====================================
-       VIDEO FADE
-    ===================================== */
-
-    function fadeIn() {
-
-      requestAnimationFrame(() => {
-
-        video.classList.add("visible");
-
-      });
-
-    }
-
-    function fadeOut() {
-
-      video.classList.remove("visible");
-
-    }
-
-
-    /* =====================================
-       START VIDEO
-    ===================================== */
-
-    async function startVideo() {
-
-      if (videoStarting) {
-        return false;
-      }
-
-      videoStarting = true;
-
-      try {
-
-        video.muted = true;
-
-        await video.play();
-
-        hasStarted = true;
-
-        fadeIn();
-
-        return true;
-
-      } catch (error) {
-
-        console.warn(
-          "Video playback unavailable:",
-          error
-        );
-
-        return false;
-
-      } finally {
-
-        videoStarting = false;
-
-      }
-
-    }
-
-
-    /* =====================================
-       VIDEO INITIALISATION
-    ===================================== */
+    // Ensure autoplay starts muted
 
     video.muted = true;
     video.defaultMuted = true;
     video.autoplay = true;
     video.playsInline = true;
 
-    video.addEventListener(
-      "canplay",
-      () => {
-        startVideo();
-      },
-      { once: true }
-    );
+
+    // Change service text every second
+
+    setInterval(() => {
+      currentIndex = (currentIndex + 1) % services.length;
+      servicesElement.textContent = services[currentIndex];
+    }, 1000);
+
+
+    // Disable right-click
+
+    document.addEventListener("contextmenu", function(event) {
+      event.preventDefault();
+    });
+
+
+    // Fade video in
+
+    function fadeIn() {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          video.classList.add("visible");
+        });
+      });
+    }
+
+
+    // Fade video out
+
+    function fadeOut() {
+      video.classList.remove("visible");
+    }
+
+
+    // Start video
+
+    async function startVideo() {
+      try {
+        await video.play();
+
+        hasStarted = true;
+        fadeIn();
+
+        return true;
+
+      } catch (error) {
+        console.log("Video autoplay was blocked:", error);
+        return false;
+      }
+    }
+
+
+    // Attempt autoplay as soon as video is ready
+
+    video.addEventListener("canplay", () => {
+      startVideo();
+    }, {
+      once: true
+    });
+
+
+    // Also attempt autoplay immediately if video is already ready
 
     if (video.readyState >= 3) {
       startVideo();
     }
 
 
-    /* =====================================
-       SOUND ON FIRST INTERACTION
-    ===================================== */
+    // Enable sound on the visitor's first interaction
 
     async function handleUserInteraction() {
 
       if (!hasStarted) {
+        video.muted = false;
 
         const success = await startVideo();
 
         if (!success) {
+          video.muted = true;
           return;
         }
 
+      } else {
+        video.muted = false;
       }
 
-      video.muted = false;
-
-      document.removeEventListener(
-        "click",
-        handleUserInteraction
-      );
-
-      document.removeEventListener(
-        "touchstart",
-        handleUserInteraction
-      );
-
-      document.removeEventListener(
-        "keydown",
-        handleUserInteraction
-      );
-
+      document.removeEventListener("click", handleUserInteraction);
+      document.removeEventListener("touchstart", handleUserInteraction);
+      document.removeEventListener("keydown", handleUserInteraction);
     }
 
 
-    document.addEventListener(
-      "click",
-      handleUserInteraction
-    );
+    document.addEventListener("click", handleUserInteraction);
 
-    document.addEventListener(
-      "touchstart",
-      handleUserInteraction,
-      { passive: true }
-    );
+    document.addEventListener("touchstart", handleUserInteraction, {
+      passive: true
+    });
 
-    document.addEventListener(
-      "keydown",
-      handleUserInteraction
-    );
+    document.addEventListener("keydown", handleUserInteraction);
 
 
-    /* =====================================
-       VIDEO LOOP
-    ===================================== */
+    // Smoothly restart video after playback finishes
 
-    video.addEventListener(
-      "ended",
-      async () => {
+    video.addEventListener("ended", async () => {
 
-        fadeOut();
+      fadeOut();
 
-        await sleep(FADE_TIME);
+      await new Promise(resolve => {
+        setTimeout(resolve, FADE_TIME);
+      });
 
-        video.currentTime = 0;
+      video.currentTime = 0;
 
-        await startVideo();
+      const success = await startVideo();
 
+      if (!success) {
+        hasStarted = false;
       }
-    );
+
+    });
 
 
-    /* =====================================
-       VIDEO ERROR
-    ===================================== */
+    // Handle video loading errors
 
-    video.addEventListener(
-      "error",
-      () => {
-
-        fadeOut();
-
-        console.error(
-          "Video could not be loaded. Check the video URL and format."
-        );
-
-      }
-    );
-
-
-    /* =====================================
-       DISABLE RIGHT CLICK
-    ===================================== */
-
-    document.addEventListener(
-      "contextmenu",
-      event => {
-        event.preventDefault();
-      }
-    );
-
-
-    /* =====================================
-       START SERVICES ANIMATION
-    ===================================== */
-
-    rotateServices();
+    video.addEventListener("error", () => {
+      fadeOut();
+      console.error("Video could not be loaded. Check the video URL and format.");
+    });
 
   </script>
 
