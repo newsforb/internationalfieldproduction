@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>INTERNATIONAL FIELD PRODUCTION</title>
 
   <style>
@@ -35,54 +34,13 @@
     }
 
     /* =====================================
-       PAGE FADE IN
-    ===================================== */
-
-    .page {
-      position: relative;
-      z-index: 1;
-
-      display: grid;
-      grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
-
-      align-items: center;
-
-      width: 100%;
-      min-height: 100vh;
-      min-height: 100svh;
-
-      padding: 50px;
-      gap: 25px;
-
-      opacity: 0;
-
-      animation: pageFadeIn 1.5s ease-in-out forwards;
-    }
-
-    @keyframes pageFadeIn {
-      from {
-        opacity: 0;
-      }
-
-      to {
-        opacity: 1;
-      }
-    }
-
-    /* =====================================
        RGB SPECTRUM BORDER
-
-       IMPORTANT:
-       This border has NO background fill.
-       It cannot cover the page content.
     ===================================== */
 
     .spectrum-border {
       position: fixed;
       inset: var(--border-inset);
-
       z-index: 10;
-
       pointer-events: none;
 
       border: 1px solid transparent;
@@ -114,6 +72,40 @@
     }
 
     /* =====================================
+       OPENING FADE
+    ===================================== */
+
+    .page {
+      position: relative;
+      z-index: 1;
+
+      display: grid;
+      grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+
+      align-items: center;
+
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100svh;
+
+      padding: 50px;
+      gap: 25px;
+
+      opacity: 0;
+      animation: pageFadeIn 1.5s ease-in-out forwards;
+    }
+
+    @keyframes pageFadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* =====================================
        CONTENT
     ===================================== */
 
@@ -126,10 +118,7 @@
     }
 
     /* =====================================
-       INTRODUCTION
-
-       Adjustable word spacing:
-       Change --body-word-spacing above.
+       INTRODUCTION TEXT
     ===================================== */
 
     .introduction {
@@ -147,6 +136,13 @@
       text-align-last: left;
 
       word-spacing: var(--body-word-spacing);
+    }
+
+    /* Matrix decoding animation */
+
+    .matrix-active {
+      color: #b5ffc3;
+      text-shadow: 0 0 5px rgba(0, 255, 80, 0.3);
     }
 
     /* =====================================
@@ -172,12 +168,11 @@
     }
 
     /* =====================================
-       SERVICES
+       BOTTOM SERVICES
     ===================================== */
 
     .services {
       margin-top: 100px;
-
       min-height: 2.2em;
 
       color: #fff;
@@ -188,9 +183,7 @@
       letter-spacing: -2px;
     }
 
-    /* =====================================
-       TYPEWRITER CARET
-    ===================================== */
+    /* Typewriter blinking cursor */
 
     .is-typing::after {
       content: "";
@@ -243,7 +236,6 @@
       background: #000;
 
       opacity: 0;
-
       transition: opacity 1.5s ease-in-out;
 
       outline: none;
@@ -288,11 +280,11 @@
       }
     }
 
-    /* Respect reduced motion preferences */
-
     @media (prefers-reduced-motion: reduce) {
+
       .page {
         animation-duration: 0.01ms;
+        opacity: 1;
       }
 
       .spectrum-border {
@@ -318,26 +310,26 @@
     <section class="content">
 
       <!-- INTRODUCTION -->
-
-      <div class="introduction" id="introduction">INTERNATIONAL FIELD PRODUCTION supports the world's leading news agencies, media outlets, production houses and film studios with intrepid, dogged & dependable crews and services anywhere in the world. From the Amazon, the Sahara, to Baltimore's toughest block, the world is our oyster & we are at your disposable to achieve your production objectives.</div>
+      <div
+        class="introduction"
+        id="introduction"
+        aria-label="INTERNATIONAL FIELD PRODUCTION supports the world's leading news agencies, media outlets, production houses and film studios with intrepid, dogged & dependable crews and services anywhere in the world. From the Amazon, the Sahara, to Baltimore's toughest block, the world is our oyster & we are at your disposable to achieve your production objectives."
+      >INTERNATIONAL FIELD PRODUCTION supports the world's leading news agencies, media outlets, production houses and film studios with intrepid, dogged & dependable crews and services anywhere in the world. From the Amazon, the Sahara, to Baltimore's toughest block, the world is our oyster & we are at your disposable to achieve your production objectives.</div>
 
       <!-- EMAIL -->
-
       <a
         class="email"
         id="email"
         href="mailto:info@internationalfieldproduction.com"
+        aria-label="info@internationalfieldproduction.com"
       >info@internationalfieldproduction.com</a>
 
-      <!-- SERVICES -->
-
+      <!-- ROTATING SERVICES -->
       <div class="services" id="services">Field Production</div>
 
     </section>
 
-
     <!-- VIDEO -->
-
     <div class="video-container">
 
       <video
@@ -407,6 +399,9 @@
       "Visas & Permits"
     ];
 
+    const MATRIX_CHARS =
+      "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&*+-";
+
     let hasStarted = false;
     let videoStarting = false;
 
@@ -425,7 +420,95 @@
 
 
     /* =====================================
+       MATRIX TEXT EFFECT
+    ===================================== */
+
+    function matrixReveal(element, text, options = {}) {
+
+      const speed = options.speed ?? 25;
+      const charsPerTick = options.charsPerTick ?? 3;
+
+      // Respect reduced-motion preferences.
+
+      if (
+        window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        element.textContent = text;
+        return Promise.resolve();
+      }
+
+      const characters = Array.from(text);
+
+      let resolvedCount = 0;
+
+      element.textContent = "";
+
+      element.classList.add("matrix-active");
+
+      return new Promise(resolve => {
+
+        const timer = setInterval(() => {
+
+          // Resolve characters progressively.
+
+          resolvedCount = Math.min(
+            resolvedCount + charsPerTick,
+            characters.length
+          );
+
+          // Generate the changing Matrix characters.
+
+          const output = characters.map((character, index) => {
+
+            // Preserve spaces and punctuation.
+
+            if (/\s/.test(character)) {
+              return character;
+            }
+
+            // Keep resolved characters.
+
+            if (index < resolvedCount) {
+              return character;
+            }
+
+            // Randomly scramble unresolved characters.
+
+            const randomIndex = Math.floor(
+              Math.random() * MATRIX_CHARS.length
+            );
+
+            return MATRIX_CHARS[randomIndex];
+
+          }).join("");
+
+          element.textContent = output;
+
+          // Finish when every character has resolved.
+
+          if (resolvedCount >= characters.length) {
+
+            clearInterval(timer);
+
+            element.textContent = text;
+
+            element.classList.remove("matrix-active");
+
+            resolve();
+
+          }
+
+        }, speed);
+
+      });
+
+    }
+
+
+    /* =====================================
        TYPEWRITER EFFECT
+       RETAINED FOR LARGE BOTTOM WORDS
     ===================================== */
 
     async function typeText(element, text, speed = 20) {
@@ -448,7 +531,7 @@
 
 
     /* =====================================
-       DELETE TEXT
+       DELETE TEXT EFFECT
     ===================================== */
 
     async function eraseText(element, speed = 25) {
@@ -470,31 +553,39 @@
 
 
     /* =====================================
-       INTRODUCTION AND EMAIL
+       MATRIX INTRODUCTION AND EMAIL
     ===================================== */
 
-    async function startPageTyping() {
+    async function startMatrixText() {
 
-      // Wait for the opening fade.
+      // Wait for the opening fade to finish.
 
       await sleep(FADE_TIME);
 
-      // Type introduction.
+      // Matrix decode the introduction.
 
-      await typeText(
+      await matrixReveal(
         introductionElement,
         introductionText,
-        12
+        {
+          speed: 25,
+          charsPerTick: 4
+        }
       );
 
-      await sleep(300);
+      // Brief pause before the email.
 
-      // Type email.
+      await sleep(350);
 
-      await typeText(
+      // Matrix decode the email address.
+
+      await matrixReveal(
         emailElement,
         emailText,
-        35
+        {
+          speed: 30,
+          charsPerTick: 2
+        }
       );
 
     }
@@ -502,15 +593,20 @@
 
     /* =====================================
        ROTATING SERVICES
+       TYPE, PAUSE, DELETE, REPEAT
     ===================================== */
 
     async function rotateServices() {
 
       let currentIndex = 0;
 
+      // Wait for the opening fade.
+
       await sleep(FADE_TIME);
 
       while (true) {
+
+        // Type the current service.
 
         await typeText(
           servicesElement,
@@ -518,7 +614,11 @@
           55
         );
 
+        // Keep it visible.
+
         await sleep(1800);
+
+        // Delete the service.
 
         await eraseText(
           servicesElement,
@@ -526,6 +626,8 @@
         );
 
         await sleep(250);
+
+        // Advance to the next service.
 
         currentIndex =
           (currentIndex + 1) % services.length;
@@ -557,7 +659,7 @@
 
 
     /* =====================================
-       START VIDEO
+       VIDEO PLAYBACK
     ===================================== */
 
     async function startVideo() {
@@ -569,6 +671,8 @@
       videoStarting = true;
 
       try {
+
+        video.muted = true;
 
         await video.play();
 
@@ -722,21 +826,14 @@
 
 
     /* =====================================
-       START TEXT ANIMATIONS
+       START PAGE ANIMATIONS
     ===================================== */
 
-    // Clear introduction and email for typewriter effect.
+    // Matrix effect for introduction and email.
 
-    introductionElement.textContent = "";
-    emailElement.textContent = "";
+    startMatrixText();
 
-    // Clear services for its first animation.
-
-    servicesElement.textContent = "";
-
-    // Start animations independently of video loading.
-
-    startPageTyping();
+    // Original typewriter effect for bottom services.
 
     rotateServices();
 
