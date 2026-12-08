@@ -47,6 +47,44 @@
       }
     }
 
+    /* RGB spectrum hairline border */
+
+    .spectrum-border {
+      position: fixed;
+      inset: 12px;
+      z-index: 9998;
+      pointer-events: none;
+      border: 1px solid transparent;
+
+      background:
+        linear-gradient(#000, #000) padding-box,
+        linear-gradient(
+          90deg,
+          #ff0000 0%,
+          #ff7f00 14%,
+          #ffff00 28%,
+          #00ff00 42%,
+          #00ffff 57%,
+          #0000ff 71%,
+          #8b00ff 85%,
+          #ff0000 100%
+        ) border-box;
+
+      background-size: 100% 100%, 300% 100%;
+
+      animation: spectrumFlow 12s linear infinite;
+    }
+
+    @keyframes spectrumFlow {
+      from {
+        background-position: 0 0, 0% 50%;
+      }
+
+      to {
+        background-position: 0 0, 300% 50%;
+      }
+    }
+
     .page {
       display: grid;
       grid-template-columns: 42% 58%;
@@ -156,13 +194,21 @@
       .video-container {
         height: 55vh;
       }
+
+      .spectrum-border {
+        inset: 8px;
+      }
     }
+
   </style>
 </head>
 
 <body>
 
-  <!-- Black overlay for opening fade -->
+  <!-- RGB spectrum border -->
+  <div class="spectrum-border"></div>
+
+  <!-- Opening fade -->
   <div id="opening-overlay"></div>
 
   <main class="page">
@@ -222,7 +268,7 @@
     const servicesElement =
       document.getElementById("services");
 
-    // Store the original text before clearing the elements
+    // Store original text
 
     const introductionText = introductionElement.textContent.trim();
     const emailText = emailElement.textContent.trim();
@@ -255,7 +301,7 @@
     video.playsInline = true;
 
 
-    // General delay function
+    // Delay function
 
     function sleep(milliseconds) {
       return new Promise(resolve => {
@@ -272,6 +318,7 @@
       element.classList.add("is-typing");
 
       for (let i = 0; i < text.length; i++) {
+
         element.textContent += text.charAt(i);
 
         await sleep(speed);
@@ -299,8 +346,7 @@
     }
 
 
-    // Start the introduction and email typewriter effects
-    // after the opening fade has finished
+    // Introduction and email typing
 
     async function startPageTyping() {
 
@@ -322,7 +368,7 @@
     }
 
 
-    // Continuously type and erase the services
+    // Rotating services typewriter
 
     async function rotateServices() {
 
@@ -337,8 +383,6 @@
           services[currentIndex],
           55
         );
-
-        // Keep each service visible before deleting it
 
         await sleep(1800);
 
@@ -355,7 +399,7 @@
     }
 
 
-    // Start both text animations
+    // Start text animations
 
     startPageTyping();
     rotateServices();
@@ -415,7 +459,7 @@
     }
 
 
-    // Attempt autoplay as soon as video is ready
+    // Attempt autoplay when video is ready
 
     video.addEventListener("canplay", () => {
       startVideo();
@@ -424,14 +468,14 @@
     });
 
 
-    // Also attempt autoplay immediately if video is already ready
+    // Attempt autoplay if already ready
 
     if (video.readyState >= 3) {
       startVideo();
     }
 
 
-    // Enable sound on the visitor's first interaction
+    // Enable sound on first visitor interaction
 
     async function handleUserInteraction() {
 
